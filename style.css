@@ -93,7 +93,7 @@ header {
 label {
   flex: 1;
   background: #dfdede;
-  border-radius: 1.6rem;
+  border-radius: 1.75rem;
   padding: 0 1.65rem;
   min-width: 0;
   color: #756e69;
@@ -188,7 +188,7 @@ nav {
   width: min(11.2vw, 10rem);
   background: white;
   box-shadow: var(--shadow);
-  border-radius: 1.8rem;
+  border-radius: 2rem;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -210,7 +210,7 @@ nav {
   height: clamp(3.1rem, 6.6vw, 6rem);
   font-size: clamp(1rem, 1.65vw, 1.48rem);
   color: #674d44;
-  border-radius: 1.1rem;
+  border-radius: 1.25rem;
 }
 #list button:nth-child(n + 6) {
   display: none;
@@ -291,7 +291,7 @@ article span {
   color: white;
   font: 300 clamp(1.5rem, 2.4vw, 2.2rem)/1.3 Arial;
   width: 1.3em;
-  border-radius: 0.28rem;
+  border-radius: 0.4375rem;
   margin: -0.66em auto 0.32em;
 }
 article b,
@@ -367,7 +367,7 @@ legend {
 fieldset:first-of-type button {
   width: 20%;
   aspect-ratio: 1;
-  border-radius: 1.5rem;
+  border-radius: 1.375rem;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -552,7 +552,7 @@ h3.active {
   label {
     padding: 0 0.8rem;
     height: 2.9rem;
-    border-radius: 1rem;
+    border-radius: 1.125rem;
   }
   label svg {
     width: 1.3rem;
@@ -631,7 +631,7 @@ h3.active {
   fieldset:first-of-type button {
     width: calc(25% - 0.4rem);
     max-width: 6.5rem;
-    border-radius: 1rem;
+    border-radius: 0.875rem;
     font-size: 0.8rem;
   }
 }
