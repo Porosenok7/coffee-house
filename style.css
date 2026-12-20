@@ -263,7 +263,7 @@ article img {
   height: auto;
   aspect-ratio: 1.21;
   transition: transform 0.25s;
-  mix-blend-mode: multiply;
+  object-fit: contain;
 }
 article:hover img {
   transform: translateY(-0.35rem);
@@ -682,5 +682,16 @@ body:has(dialog[open]) header {
   }
   #close {
     font-size: 0.87rem;
+  }
+}
+.detail > .overhead {
+  width: 114%;
+  transform: translateX(-17%) rotate(-70deg);
+  filter: drop-shadow(0 0.6rem 1rem #36190e24);
+}
+@media (max-width: 768px) {
+  .detail > .overhead {
+    width: min(56%, 15rem);
+    transform: rotate(-70deg);
   }
 }

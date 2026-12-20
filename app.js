@@ -8,8 +8,7 @@ let category = categories[0];
 const photo = (p) => '<img alt="" src="photos/' + p.image + '.webp">';
 const money = (n) =>
   n.toLocaleString("ru-RU", { maximumFractionDigits: 2 }) + " ₽";
-const cup =
-  '<svg viewBox="0 0 42 36"><path fill="currentColor" d="M3 11q16 6 31 0Q31 31 18 31T3 11"/><path d="M34 14Q46 12 32 24M5 33h28M9 8q9 3 19 0M15 5q-5-3 3-4M22 5q-5-3 3-4"/></svg>';
+const cup = '<svg viewBox="0 0 61 50" aria-hidden="true"><use href="icons.svg#cup"></use></svg>';
 function expand(open) {
   $("#types")?.classList.toggle("open", open);
   $("#burger").setAttribute("aria-expanded", open);
@@ -108,8 +107,7 @@ function counter(item, refresh) {
   step(0);
   return box;
 }
-const glass =
-  '<svg viewBox="0 0 32 36"><path d="M5 9h22l-3 24H8zM3 9l2-5h22l2 5zM8 4V1h16v3"/><path fill="currentColor" d="M6 14h20l-1 10H7z"/></svg>';
+const glass = '<svg viewBox="0 0 37 41" aria-hidden="true"><use href="icons.svg#glass"></use></svg>';
 function details(p) {
   document.title = p.name + " — Кофейня";
   const key = "coffee:" + p.id;
@@ -118,7 +116,7 @@ function details(p) {
     variant: [0, 0, 0],
     qty: 1,
   };
-  main.innerHTML = `<div class="detail">${photo(p)}
+  main.innerHTML = `<div class="detail">${p.type === "Капучино" ? '<img class="overhead" alt="" src="photos/overhead.webp">' : photo(p)}
  <section><h1>${p.name}</h1><p>${p.description}</p>
  ${options(p)
    .map(
