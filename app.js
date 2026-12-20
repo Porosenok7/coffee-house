@@ -46,4 +46,55 @@ $('.grid').innerHTML=list.map(p=>`<article><a href="${link(p)}" aria-label="До
 if($('#reset'))$('#reset').onclick=()=>{category=categories[0];search.value='';renderCards()}
 }
 search.oninput=()=>{if(location.hash)location.hash='';else renderCards()}
-catalog()
+function options(p){
+return [
+['Объём',...(p.id==='espresso'?['30 мл','60 мл','90 мл']:['200 мл','300 мл','400 мл'])],
+['Молоко',p.type==='Чёрный'?'Без молока':'Обычное','Овсяное','Кокосовое','Безлактозное'],
+['Сахар','Без сахара','1 ложка','2 ложки','3 ложки']
+]}
+const product=item=>menu.find(p=>p.id===item.id)
+const cost=item=>(product(item).price+item.variant[0]*50+(item.variant[1]?40:0))*item.qty
+function counter(item,refresh){
+const box=document.createElement('div')
+box.className='row counter'
+box.innerHTML='<button aria-label="Уменьшить">−</button><output></output><button aria-label="Увеличить">+</button>'
+function step(n){
+ item.qty=Math.max(1,item.qty+n)
+ box.children[1].value=item.qty
+ box.firstChild.disabled=item.qty===1
+ if(n) refresh()
+}
+box.firstChild.onclick=()=>step(-1)
+box.lastChild.onclick=()=>step(1)
+step(0)
+return box
+}
+function details(p){
+document.title=p.name+' — Coffee House'
+const key='coffee:'+p.id
+const item=JSON.parse(localStorage.getItem(key))||{id:p.id,variant:[0,0,0],qty:1}
+main.innerHTML=`<a href="#">← В меню</a><div class="detail">${photo(p)}
+<section><h1>${p.name}</h1><p>${p.description}</p>
+${options(p).map(([title,...values],i)=>`<div class="row"><label for="field${i}">${title}</label>
+<select id="field${i}">${values.map((v,j)=>`<option>${v}${j&&i<2?' +'+money(i?40:j*50):''}</option>`).join('')}</select></div>`).join('')}
+<div class="row" id="qty">Чашки</div><button class="primary"></button></section></div>`
+function update(){
+ localStorage.setItem(key,JSON.stringify(item))
+ $('.primary').textContent='Добавить в заказ · '+money(cost(item))
+}
+document.querySelectorAll('select').forEach((field,i)=>{
+ field.selectedIndex=item.variant[i]
+ field.onchange=()=>{item.variant[i]=field.selectedIndex;update()}
+})
+$('#qty').append(counter(item,update))
+$('.primary').onclick=()=>add(item)
+update()
+}
+function route(){
+const p=menu.find(p=>link(p)===location.hash)
+if(p)details(p)
+else catalog()
+scrollTo(0,0)
+}
+window.onhashchange=route
+route()
