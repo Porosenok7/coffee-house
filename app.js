@@ -15,15 +15,15 @@ function catalog() {
 <div class="controls"><button aria-label="Назад">←</button><span></span><button aria-label="Вперёд">→</button></div>
 </div>
 <div class="toolbar"><h1>Меню кофе</h1>
-<button id="burger" aria-expanded="false" aria-controls="filters">☰ Категории</button>
-<nav id="filters" aria-label="Категории кофе">${categories.map((c) => "<button>" + c + "</button>").join("")}</nav></div>
+<button id="burger" aria-expanded="false" aria-controls="filters">Категории</button>
+<div class="types"><button class="prev" aria-label="Предыдущая категория">←</button><nav id="filters" aria-label="Категории кофе">${categories.map((c) => "<button>" + c + "</button>").join("")}</nav><button class="next" aria-label="Следующая категория">→</button></div></div>
 <div class="grid"></div>`;
   function change(step) {
     const featured = [menu[1], menu[4], menu[0]];
     slide = (slide + step + featured.length) % featured.length;
     const p = featured[slide];
     $("#featured").innerHTML =
-      `${photo(p)}<div class="copy"><small>✦ &nbsp; Выбор бариста</small><strong>${p.name}</strong><a href="${link(p)}">Выбрать за ${money(p.price)} &nbsp; ↗</a></div>`;
+      `${photo(p)}<div class="copy"><small>✦ &nbsp; Выбор бариста</small><strong>${p.name}</strong><a href="${link(p)}">Выбрать за ${money(p.price)} &nbsp; →</a></div>`;
     $(".controls span").textContent = "0" + (slide + 1) + " / 03";
   }
   change(0);
@@ -31,6 +31,14 @@ function catalog() {
   $(".controls button:last-child").onclick = () => change(1);
   const nav = $("nav"),
     burger = $("#burger");
+  function shift(step) {
+    const index =
+      (categories.indexOf(category) + step + categories.length) %
+      categories.length;
+    nav.children[index].click();
+  }
+  $(".prev").onclick = () => shift(-1);
+  $(".next").onclick = () => shift(1);
   burger.onclick = () =>
     burger.setAttribute("aria-expanded", nav.classList.toggle("open"));
   for (const btn of nav.children)
@@ -45,7 +53,7 @@ function catalog() {
 function renderCards() {
   for (const btn of $("nav").children)
     btn.setAttribute("aria-pressed", btn.textContent === category);
-  $("#burger").textContent = "☰ " + category;
+  $("#burger").textContent = "" + category;
   const normalize = (s) =>
     s.toLowerCase().replace(/[-\s]/g, "").replaceAll("ё", "е");
   const list = menu.filter(
