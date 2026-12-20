@@ -8,7 +8,8 @@ let category = categories[0];
 const photo = (p) => '<img alt="" src="photos/' + p.image + '.webp">';
 const money = (n) =>
   n.toLocaleString("ru-RU", { maximumFractionDigits: 2 }) + " ₽";
-const cup = '<svg viewBox="0 0 61 50" aria-hidden="true"><use href="icons.svg#cup"></use></svg>';
+const cup =
+  '<svg viewBox="0 0 61 50" aria-hidden="true"><use href="icons.svg#cup"></use></svg>';
 function expand(open) {
   $("#types")?.classList.toggle("open", open);
   $("#burger").setAttribute("aria-expanded", open);
@@ -107,7 +108,8 @@ function counter(item, refresh) {
   step(0);
   return box;
 }
-const glass = '<svg viewBox="0 0 37 41" aria-hidden="true"><use href="icons.svg#glass"></use></svg>';
+const glass =
+  '<svg viewBox="0 0 37 41" aria-hidden="true"><use href="icons.svg#glass"></use></svg>';
 function details(p) {
   document.title = p.name + " — Кофейня";
   const key = "coffee:" + p.id;
@@ -149,23 +151,11 @@ function details(p) {
   update();
 }
 const cart = JSON.parse(localStorage.getItem("coffee-order")) || [];
-let placed = Number(localStorage.getItem("coffee-time"));
-const stages = ["В заказе", "Принят", "Готовится", "Готов к выдаче", "Выдан"];
-function stage() {
-  return placed
-    ? Math.min(3, 1 + Math.floor(Math.max(0, Date.now() - placed) / 10000))
-    : 0;
-}
 function save() {
   localStorage.setItem("coffee-order", JSON.stringify(cart));
-  localStorage.setItem("coffee-time", placed);
   $("#count").textContent = cart.reduce((n, x) => n + x.qty, 0);
 }
 function add(item) {
-  if (placed) {
-    showCart();
-    return;
-  }
   const match = cart.find(
     (x) => x.id === item.id && x.variant.join() === item.variant.join(),
   );
@@ -179,88 +169,47 @@ function totals() {
   $("#total").innerHTML =
     `<div>Чашек: ${$("#count").textContent}<span>${money(amount)}</span></div><div>Скидка 10%<span>−${money(amount / 10)}</span></div><div>Итого<strong>${money(amount * 0.9)}</strong></div>`;
 }
-function showCart(done = false) {
-  const current = done ? 4 : stage();
-  dialog.dataset.stage = current;
+function showCart() {
   dialog.innerHTML =
     '<div class="heading"><h2>Мой заказ</h2><button id="close">Скрыть →</button></div><div id="items"></div><div id="summary"></div>';
   $("#close").onclick = () => dialog.close();
   const items = $("#items");
-  if (!cart.length)
-    items.innerHTML = done
-      ? "<h3>Заказ выдан</h3><p>Спасибо! Приятного кофе.</p>"
-      : "<p>В заказе пока нет напитков.</p>";
-  else {
-    for (let i = placed ? 1 : 0; i < stages.length; i++) {
-      const h = document.createElement("h3");
-      h.textContent = stages[i];
-      items.append(h);
-      if (i !== current) continue;
-      h.className = "active";
-      for (const [index, item] of cart.entries()) {
-        const p = product(item);
-        const choices = options(p).map(
-          (field, k) => field[item.variant[k] + 1],
-        );
-        const line = document.createElement("div");
-        line.className = "line";
-        line.innerHTML = `${photo(p)}<div>${p.name}<p>${choices.join(" · ")}</p><div class="row"><strong>${money(cost(item))}</strong></div></div><b>${item.qty}</b>`;
-        if (!placed) {
-          const row = line.querySelector(".row");
-          row.prepend(
-            counter(item, () => {
-              save();
-              line.querySelector("b").textContent = item.qty;
-              row.querySelector("strong").textContent = money(cost(item));
-              totals();
-            }),
-          );
-          const remove = document.createElement("button");
-          remove.className = "remove";
-          remove.setAttribute("aria-label", "Удалить " + p.name);
-          remove.textContent = "×";
-          remove.onclick = () => {
-            cart.splice(index, 1);
-            save();
-            showCart();
-          };
-          row.append(remove);
-        }
-        items.append(line);
-      }
-    }
-  }
-  const summary = $("#summary");
-  summary.innerHTML = '<div id="total"></div><button class="primary"></button>';
-  if (cart.length) totals();
-  const action = $("#summary button");
-  action.textContent = !cart.length
-    ? "В меню"
-    : !placed
-      ? "Оформить заказ"
-      : current === 3
-        ? "Забрать заказ"
-        : "Заказ оформлен";
-  action.disabled = placed > 0 && current < 3;
-  action.onclick = () => {
-    if (!cart.length) {
-      dialog.close();
-      location.hash = "";
-      return;
-    }
-    if (!placed) {
-      placed = Date.now();
+  if (!cart.length) items.innerHTML = "<p>В заказе пока нет напитков.</p>";
+  for (const [index, item] of cart.entries()) {
+    const p = product(item);
+    const choices = options(p).map((field, k) => field[item.variant[k] + 1]);
+    const line = document.createElement("div");
+    line.className = "line";
+    line.innerHTML = `${photo(p)}<div>${p.name}<p>${choices.join(" · ")}</p><div class="row"><strong>${money(cost(item))}</strong></div></div><b>${item.qty}</b>`;
+    const row = line.querySelector(".row");
+    row.prepend(
+      counter(item, () => {
+        save();
+        line.querySelector("b").textContent = item.qty;
+        row.querySelector("strong").textContent = money(cost(item));
+        totals();
+      }),
+    );
+    const remove = document.createElement("button");
+    remove.className = "remove";
+    remove.setAttribute("aria-label", "Удалить " + p.name);
+    remove.textContent = "×";
+    remove.onclick = () => {
+      cart.splice(index, 1);
       save();
       showCart();
-    } else if (stage() === 3) {
-      cart.length = 0;
-      placed = 0;
-      save();
-      showCart(true);
-      syncButton();
-    }
+    };
+    row.append(remove);
+    items.append(line);
+  }
+  const summary = $("#summary");
+  summary.innerHTML =
+    '<div id="total"></div><button class="primary">Вернуться в меню</button>';
+  if (cart.length) totals();
+  $("#summary button").onclick = () => {
+    dialog.close();
+    location.hash = "";
   };
-  syncButton();
   if (!dialog.open) {
     dialog.show();
     main.inert = true;
@@ -269,15 +218,6 @@ function showCart(done = false) {
     $("#close").focus();
   }
 }
-function syncButton() {
-  const button = $("main .primary");
-  if (button)
-    button.textContent = placed ? "Статус заказа" : "Добавить в заказ";
-}
-setInterval(() => {
-  if (dialog.open && placed && stage() !== Number(dialog.dataset.stage))
-    showCart();
-}, 500);
 bag.onclick = () => (dialog.open ? dialog.close() : showCart());
 $("#shade").onclick = () => dialog.close();
 dialog.onclose = () => {
@@ -297,7 +237,6 @@ function route() {
   document.body.classList.toggle("selected", !!p);
   if (p) details(p);
   else catalog();
-  syncButton();
   scrollTo(0, 0);
 }
 window.onhashchange = route;

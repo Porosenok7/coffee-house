@@ -474,34 +474,14 @@ dialog[open] {
 #items {
   overflow: auto;
   flex: 1;
-  padding: 0 6% 1.5rem 9%;
-}
-h3 {
-  font-size: 1.75rem;
-  color: #8b8280;
-  padding: 0.6rem 0 0.6rem 1rem;
-  border-left: 1px solid #cec9c6;
-  position: relative;
-}
-h3:before {
-  content: "";
-  position: absolute;
-  left: -0.23rem;
-  top: 1.55rem;
-  background: currentColor;
-  height: 0.4rem;
-  width: 0.4rem;
-  border-radius: 50%;
-}
-h3.active {
-  color: #221915;
+  padding: 0 7% 1.5rem;
 }
 .line {
   display: grid;
   grid-template-columns: 20% 1fr auto;
   align-items: center;
   gap: 0.65rem;
-  border-left: 1px solid #cec9c6;
+  border-bottom: 1px solid #e6dfdb;
   padding: 0.6rem 0 0.8rem 0.75rem;
   font-size: 1.35rem;
 }
