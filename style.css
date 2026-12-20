@@ -223,10 +223,6 @@ nav {
   width: 40%;
   margin-bottom: 0.35rem;
 }
-[aria-pressed="true"] {
-  background: var(--beige);
-  box-shadow: inset 0 0 0 1.5px #34241c;
-}
 .prev,
 .next {
   width: 100%;
@@ -304,6 +300,7 @@ article h2 {
   margin-top: 0.24em;
 }
 .selected {
+  overflow-x: clip;
   padding-left: var(--pad);
 }
 .detail {
@@ -312,14 +309,16 @@ article h2 {
   display: grid;
   grid-template-columns: 38% 1fr;
 }
+.detail > .overhead {
+  width: 114%;
+  transform: translateX(-17%) rotate(-70deg);
+  filter: drop-shadow(0 0.6rem 1rem #36190e24);
+}
 .detail > img {
   width: 140%;
   align-self: center;
   justify-self: end;
   filter: drop-shadow(0.3rem 0.6rem 1rem #36190e20);
-}
-.selected {
-  overflow-x: clip;
 }
 section {
   padding-right: 3%;
@@ -329,8 +328,7 @@ h1 {
   font-size: clamp(3rem, 5vw, 4.6rem);
   line-height: 1;
 }
-section p,
-.line p {
+section p {
   font: 1rem/1.4 Arial;
   color: #4a423f;
   margin: 0.6rem 0 1.5rem;
@@ -360,7 +358,7 @@ legend {
   padding: 0.52rem 1rem;
   font-size: 1.16rem;
 }
-.choices button[aria-pressed="true"] {
+button[aria-pressed="true"] {
   background: var(--beige);
   box-shadow: inset 0 0 0 1.5px #34241c;
 }
@@ -682,7 +680,6 @@ dialog[open] {
   }
   #bag i {
     width: 2.9rem;
-    margin: 0;
   }
   #count {
     position: absolute;
@@ -722,6 +719,10 @@ dialog[open] {
   .detail {
     display: block;
   }
+  .detail > .overhead {
+    transform: rotate(-70deg);
+  }
+  .detail > .overhead,
   .detail > img {
     display: block;
     margin: auto;
@@ -760,15 +761,4 @@ dialog[open] {
 }
 body:has(dialog[open]) header {
   justify-content: flex-start;
-}
-.detail > .overhead {
-  width: 114%;
-  transform: translateX(-17%) rotate(-70deg);
-  filter: drop-shadow(0 0.6rem 1rem #36190e24);
-}
-@media (max-width: 768px) {
-  .detail > .overhead {
-    width: min(56%, 15rem);
-    transform: rotate(-70deg);
-  }
 }

@@ -4,7 +4,7 @@ const main = $("main"),
   dialog = $("dialog"),
   bag = $("#bag");
 const categories = [...new Set(menu.map((p) => p.type)), "Все"];
-let category = categories[0];
+let categoryIndex = 0;
 const photo = (p) => '<img alt="" src="photos/' + p.image + '.webp">';
 const money = (n) =>
   n.toLocaleString("ru-RU", { maximumFractionDigits: 2 }) + " ₽";
@@ -22,25 +22,20 @@ function catalog() {
  <div class="grid"></div>`;
   $(".prev").onclick = () => selectCategory(-1);
   $(".next").onclick = () => selectCategory(1);
-  expand(false);
   renderCards();
 }
 function selectCategory(step) {
-  category =
-    categories[
-      (categories.indexOf(category) + step + categories.length) %
-        categories.length
-    ];
+  categoryIndex = (categoryIndex + step + categories.length) % categories.length;
   search.value = "";
-  expand(false);
   renderCards();
 }
 function renderCards() {
-  const start = categories.indexOf(category);
+  expand(false);
+  const category = categories[categoryIndex];
   $("#list").innerHTML = categories
     .map(
       (_, i) =>
-        `<button aria-pressed="${i === 0}">${i === 0 ? cup : ""}${categories[(i + start) % categories.length]}</button>`,
+        `<button aria-pressed="${i === 0}">${i === 0 ? cup : ""}${categories[(i + categoryIndex) % categories.length]}</button>`,
     )
     .join("");
   Array.from($("#list").children).forEach(
@@ -64,10 +59,7 @@ function renderCards() {
     '<p>Ничего не найдено. <button id="reset">Сбросить поиск</button></p>';
   if ($("#reset")) $("#reset").onclick = () => selectCategory(0);
 }
-search.oninput = () => {
-  expand(false);
-  renderCards();
-};
+search.oninput = renderCards;
 function options(p) {
   return [
     [
