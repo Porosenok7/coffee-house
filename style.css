@@ -122,6 +122,8 @@ label svg {
 }
 #bag {
   color: #493632;
+  border-radius: 4rem;
+  gap: clamp(0.65rem, 1vw, 1rem);
   position: relative;
 }
 #bag i,
@@ -132,10 +134,10 @@ label svg {
   border-radius: 50%;
 }
 #bag i {
-  width: clamp(3.4rem, 7vw, 6.3rem);
+  width: clamp(2.75rem, 4.5vw, 3.8rem);
   aspect-ratio: 1;
   background: var(--beige);
-  margin-right: -0.35rem;
+
 }
 #bag svg {
   width: 52%;
@@ -150,7 +152,22 @@ label svg {
   font: bold 0.94rem Arial;
 }
 #count {
-  margin-left: 1.2rem;
+  border-radius: 2rem;
+  background: #c74a30;
+  font-size: 0.875rem;
+}
+@media (min-width: 769px) {
+  #bag[aria-expanded="false"] {
+    height: clamp(3.4rem, 5.75vw, 5.2rem);
+    padding: 0 clamp(0.9rem, 1.4vw, 1.4rem) 0 clamp(0.325rem, 0.625vw, 0.7rem);
+    background: white;
+    box-shadow: 0 3px 14px #4936320d, inset 0 0 0 1px #4936320d;
+    text-transform: none;
+    font-size: clamp(1.25rem, 1.8vw, 1.65rem);
+  }
+  #bag[aria-expanded="false"]:hover {
+    background: #fffaf6;
+  }
 }
 #back,
 #burger,
@@ -557,6 +574,7 @@ h3.active {
   }
   #count {
     position: absolute;
+    box-shadow: 0 0 0 2px #f6f5f5;
     top: -0.35rem;
     right: -0.4rem;
     font-size: 0.7rem;
