@@ -151,6 +151,7 @@ function details(p) {
   update();
 }
 const cart = JSON.parse(localStorage.getItem("coffee-order")) || [];
+for (const item of cart) item.addedAt ??= Date.now();
 function save() {
   localStorage.setItem("coffee-order", JSON.stringify(cart));
   $("#count").textContent = cart.reduce((n, x) => n + x.qty, 0);
@@ -159,72 +160,114 @@ function add(item) {
   const match = cart.find(
     (x) => x.id === item.id && x.variant.join() === item.variant.join(),
   );
-  if (match) match.qty += item.qty;
-  else cart.push(structuredClone(item));
+  if (match) {
+    match.qty += item.qty;
+    match.addedAt = Date.now();
+  } else cart.push({ ...structuredClone(item), addedAt: Date.now() });
   save();
   showCart();
 }
 function totals() {
   const amount = cart.reduce((sum, x) => sum + cost(x), 0);
   $("#total").innerHTML =
-    `<div>Чашек: ${$("#count").textContent}<span>${money(amount)}</span></div><div>Скидка 10%<span>−${money(amount / 10)}</span></div><div>Итого<strong>${money(amount * 0.9)}</strong></div>`;
+    `<div>Сумма · чашек: ${$("#count").textContent}<span>${money(amount)}</span></div><div>Скидка 10%<span>${money(-amount / 10 || 0)}</span></div><div>Итого<strong>${money(amount * 0.9)}</strong></div>`;
+}
+const stages = ["Заказано", "Готовится", "Почти готово", "Подано"];
+function renderItems() {
+  const items = $("#items");
+  const now = Date.now();
+  const groups = stages.map(() => []);
+  cart.forEach((item, index) => {
+    const minutes = Math.max(0, Math.floor((now - item.addedAt) / 60000));
+    const step = minutes < 1 ? 0 : minutes < 15 ? 1 : minutes < 20 ? 2 : 3;
+    groups[step].push({ item, index, minutes });
+  });
+  if (!cart.length) {
+    items.innerHTML = "<p>В заказе пока нет напитков.</p>";
+    return;
+  }
+  stages.forEach((name, step) => {
+    const group = groups[step];
+    const block = document.createElement("section");
+    block.className = "stage";
+    if (group.length || groups.slice(step + 1).some((g) => g.length))
+      block.classList.add("current");
+    const age = group.length ? Math.min(...group.map((x) => x.minutes)) : 0;
+    const time =
+      age === 0
+        ? "Только что"
+        : age < 60
+          ? age + " мин назад"
+          : age < 1440
+            ? Math.floor(age / 60) + " ч назад"
+            : "Более суток";
+    block.innerHTML = `<h3>${name}${group.length ? "<small>" + time + "</small>" : ""}</h3>`;
+    items.append(block);
+    for (const { item, index } of group) {
+      const p = product(item);
+      const choices = options(p).map((field, k) => field[item.variant[k] + 1]);
+      const line = document.createElement("details");
+      line.className = "line";
+      line.innerHTML = `<summary>${photo(p)}<span>${p.name}</span><b>${item.qty}</b></summary><p>${choices.join(" · ")}</p><div class="row"><strong>${money(cost(item))}</strong></div>`;
+      const row = line.querySelector(".row");
+      row.prepend(
+        counter(item, () => {
+          save();
+          line.querySelector("b").textContent = item.qty;
+          row.querySelector("strong").textContent = money(cost(item));
+          totals();
+        }),
+      );
+      const remove = document.createElement("button");
+      remove.className = "remove";
+      remove.setAttribute("aria-label", "Удалить " + p.name);
+      remove.textContent = "×";
+      remove.onclick = () => {
+        cart.splice(index, 1);
+        save();
+        showCart();
+      };
+      row.append(remove);
+      block.append(line);
+    }
+  });
 }
 function showCart() {
-  dialog.innerHTML =
-    '<div class="heading"><h2>Мой заказ</h2><button id="close">Скрыть →</button></div><div id="items"></div><div id="summary"></div>';
-  $("#close").onclick = () => dialog.close();
-  const items = $("#items");
-  if (!cart.length) items.innerHTML = "<p>В заказе пока нет напитков.</p>";
-  for (const [index, item] of cart.entries()) {
-    const p = product(item);
-    const choices = options(p).map((field, k) => field[item.variant[k] + 1]);
-    const line = document.createElement("div");
-    line.className = "line";
-    line.innerHTML = `${photo(p)}<div>${p.name}<p>${choices.join(" · ")}</p><div class="row"><strong>${money(cost(item))}</strong></div></div><b>${item.qty}</b>`;
-    const row = line.querySelector(".row");
-    row.prepend(
-      counter(item, () => {
-        save();
-        line.querySelector("b").textContent = item.qty;
-        row.querySelector("strong").textContent = money(cost(item));
-        totals();
-      }),
-    );
-    const remove = document.createElement("button");
-    remove.className = "remove";
-    remove.setAttribute("aria-label", "Удалить " + p.name);
-    remove.textContent = "×";
-    remove.onclick = () => {
-      cart.splice(index, 1);
-      save();
-      showCart();
-    };
-    row.append(remove);
-    items.append(line);
-  }
-  const summary = $("#summary");
-  summary.innerHTML =
-    '<div id="total"></div><button class="primary">Вернуться в меню</button>';
-  if (cart.length) totals();
-  $("#summary button").onclick = () => {
-    dialog.close();
-    location.hash = "";
-  };
   if (!dialog.open) {
-    dialog.show();
-    main.inert = true;
-    $("#shade").hidden = false;
+    dialog.innerHTML =
+      '<div class="heading"><h2>Статус заказа</h2></div><div id="items"></div><div id="summary"><div id="total"></div><div class="slide"><span>Сдвиньте, чтобы закрыть</span><i aria-hidden="true">✓</i><input id="slide" type="range" min="0" max="100" value="0" aria-label="Сдвиньте вправо, чтобы закрыть панель"></div></div>';
+    $(".heading").append(bag);
     bag.setAttribute("aria-expanded", true);
-    $("#close").focus();
+    bag.setAttribute("aria-label", "Скрыть заказ");
+    dialog.showModal();
+    bag.focus();
+    const slider = $("#slide");
+    slider.oninput = () => {
+      slider.parentElement.style.setProperty("--progress", slider.value + "%");
+    };
+    slider.onchange = () => {
+      if (slider.valueAsNumber >= 95) dialog.close();
+      else {
+        slider.value = 0;
+        slider.oninput();
+      }
+    };
   }
+  $("#items").replaceChildren();
+  renderItems();
+  totals();
 }
-bag.onclick = () => (dialog.open ? dialog.close() : showCart());
-$("#shade").onclick = () => dialog.close();
-dialog.onclose = () => {
-  main.inert = false;
-  $("#shade").hidden = true;
-  bag.setAttribute("aria-expanded", false);
+dialog.onclick = (e) => {
+  if (e.target === dialog && e.clientX < dialog.getBoundingClientRect().left)
+    dialog.close();
 };
+dialog.onclose = () => {
+  $("header").append(bag);
+  bag.setAttribute("aria-expanded", false);
+  bag.setAttribute("aria-label", "Мой заказ");
+  bag.focus({ preventScroll: true });
+};
+bag.onclick = () => (dialog.open ? dialog.close() : showCart());
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
     dialog.close();
